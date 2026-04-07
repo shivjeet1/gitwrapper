@@ -1,0 +1,23 @@
+baseURL: "https://example.com/"
+locale: "en-US"
+title: "gitwrapper"
+enableRobotsTXT: true
+disableKinds: ["taxonomy", "term", "RSS", "sitemap"]
+
+params:
+  description: "A plain read on any public GitHub profile. Repositories, languages, contributions, and activity, pulled live from public APIs."
+  examples: ["torvalds", "sindresorhus", "octocat"]
+  cacheTTL: 900
+  contributionsCacheTTL: 3600
+  githubAPI: "https://api.github.com"
+  contributionsAPI: "https://github-contributions-api.jogruber.de/v4"
+  repoPageCap: 2
+  featuredRepoCount: 6
+  activityLimit: 8
+  recentSearchLimit: 5
+
+minify:
+  minifyOutput: true
+  tdewolff:
+    html:
+      keepQuotes: true

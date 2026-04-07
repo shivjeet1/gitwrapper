@@ -1,0 +1,12 @@
+{
+  "name": "gitwrapper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A Hugo-powered dashboard for any public GitHub profile.",
+  "scripts": {
+    "dev": "hugo server --disableFastRender",
+    "build": "hugo --gc --minify",
+    "test": "node --test tests/*.test.mjs"
+  }
+}

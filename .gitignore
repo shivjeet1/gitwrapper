@@ -1,0 +1,34 @@
+# Hugo build output
+/public/
+/resources/_gen/
+/.hugo_build.lock
+/hugo_stats.json
+
+# Node
+/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+/.cache/
+/coverage/
+
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+*~
