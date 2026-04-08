@@ -1,0 +1,151 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/ibm-plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --bg: #f2f2ed;
+  --paper: #f2f2ed;
+  --paper-soft: #eceae3;
+  --paper-deep: #e6e4dd;
+  --surface: #f2f2ed;
+  --surface-2: #eceae3;
+  --surface-3: #e6e4dd;
+  --surface-4: #dfddd5;
+
+  --ink: #161616;
+  --text: #161616;
+  --text-soft: #33332f;
+  --muted: #5f5f58;
+  --muted-2: #66665e;
+
+  --line: #d8d8d0;
+  --line-strong: #b9b9af;
+
+  --accent: #d9482b;
+  --accent-strong: #b93a20;
+  --accent-deep: #9e2f19;
+  --accent-ink: #fffdf8;
+  --accent-dim: rgba(217, 72, 43, 0.07);
+  --accent-dim-strong: rgba(217, 72, 43, 0.14);
+
+  --danger: #a92f1b;
+  --danger-dim: rgba(169, 47, 27, 0.07);
+  --warning: #7a4a00;
+  --warning-dim: rgba(122, 74, 0, 0.07);
+
+  --heat-0: #e6e4dd;
+  --heat-1: #efc3b7;
+  --heat-2: #dd8f78;
+  --heat-3: #c85c3f;
+  --heat-4: #b93a20;
+
+  --lang-1: #161616;
+  --lang-2: #b93a20;
+  --lang-3: #6b6b63;
+  --lang-4: #d9482b;
+  --lang-5: #9a9a90;
+  --lang-6: #c9c9bf;
+  --lang-other: #c9c9bf;
+
+  --header-bg: rgba(242, 242, 237, 0.94);
+  --row-hover: rgba(22, 22, 22, 0.025);
+  --grid-line: rgba(22, 22, 22, 0.04);
+  --heat-inset: rgba(22, 22, 22, 0.04);
+  --spinner-track: rgba(255, 253, 248, 0.34);
+  --ink-hover: #000000;
+
+  --r-panel: 0px;
+  --r-control: 2px;
+  --r-small: 2px;
+  --r-pill: 2px;
+
+  --shell: 1240px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-h: 64px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 140ms;
+  --med: 240ms;
+
+  --z-header: 20;
+  --z-tooltip: 30;
+  --z-toast: 50;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --paper: #000000;
+  --paper-soft: #0a0a0a;
+  --paper-deep: #141412;
+  --surface: #000000;
+  --surface-2: #0a0a0a;
+  --surface-3: #141412;
+  --surface-4: #1c1c19;
+
+  --ink: #f2f2ed;
+  --text: #f2f2ed;
+  --text-soft: #d6d6ce;
+  --muted: #a3a39a;
+  --muted-2: #8a8a82;
+
+  --line: #262624;
+  --line-strong: #4a4a44;
+
+  --accent: #ff5a3c;
+  --accent-strong: #ff6b50;
+  --accent-deep: #ff8a70;
+  --accent-ink: #0a0a0a;
+  --accent-dim: rgba(255, 90, 60, 0.12);
+  --accent-dim-strong: rgba(255, 90, 60, 0.2);
+
+  --danger: #ff8a73;
+  --danger-dim: rgba(255, 138, 115, 0.1);
+  --warning: #ffb86b;
+  --warning-dim: rgba(255, 184, 107, 0.1);
+
+  --heat-0: #141412;
+  --heat-1: #4a1a12;
+  --heat-2: #7c2a1b;
+  --heat-3: #c04328;
+  --heat-4: #ff6b50;
+
+  --lang-1: #f2f2ed;
+  --lang-2: #ff6b50;
+  --lang-3: #a3a39a;
+  --lang-4: #c04328;
+  --lang-5: #6b6b63;
+  --lang-6: #4a4a44;
+  --lang-other: #4a4a44;
+
+  --header-bg: rgba(0, 0, 0, 0.88);
+  --row-hover: rgba(242, 242, 237, 0.045);
+  --grid-line: rgba(242, 242, 237, 0.06);
+  --heat-inset: rgba(242, 242, 237, 0.05);
+  --spinner-track: rgba(10, 10, 10, 0.3);
+  --ink-hover: #ffffff;
+}
