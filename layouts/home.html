@@ -1,0 +1,375 @@
+{{ define "main" }}
+<main
+  id="main"
+  class="app"
+  data-view="idle"
+  data-api="{{ site.Params.githubAPI }}"
+  data-contrib-api="{{ site.Params.contributionsAPI }}"
+  data-cache-ttl="{{ site.Params.cacheTTL }}"
+  data-contrib-cache-ttl="{{ site.Params.contributionsCacheTTL }}"
+  data-repo-page-cap="{{ site.Params.repoPageCap }}"
+  data-featured-repos="{{ site.Params.featuredRepoCount }}"
+  data-activity-limit="{{ site.Params.activityLimit }}"
+  data-recent-limit="{{ site.Params.recentSearchLimit }}"
+>
+  <section class="masthead shell" id="masthead" aria-labelledby="hero-title">
+    <div class="masthead__intro" id="masthead-intro">
+      <p class="hero-kicker">
+        <span class="hero-kicker__rule" aria-hidden="true"></span>
+        Public GitHub data, no login
+      </p>
+      <h1 class="hero-title" id="hero-title">A GitHub profile,<br><span class="hero-title__accent">read plainly.</span></h1>
+      <p class="hero-sub">Repositories, languages, contributions, and recent activity, pulled live from public APIs and cached in your browser.</p>
+    </div>
+
+    <div class="masthead__search" id="masthead-search">
+      <form class="search" id="search-form" role="search" novalidate>
+        <label class="sr-only" for="username">GitHub username</label>
+        <div class="search__bar">
+          <span class="search__prompt" aria-hidden="true">github.com/</span>
+          <span class="search__at" aria-hidden="true">@</span>
+          <input
+            class="search__input"
+            id="username"
+            name="username"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="username"
+            maxlength="39"
+            aria-describedby="search-hint search-error"
+          >
+          <button class="search__button" id="search-submit" type="submit" aria-label="Read profile">
+            <span class="search__button-label" id="search-submit-label">Read profile</span>
+            <span class="search__spinner" aria-hidden="true"></span>
+            <svg class="icon search__button-icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
+          </button>
+        </div>
+        <div class="search__foot">
+          <p class="search__hint" id="search-hint">
+            Try{{ " " }}
+            {{- range $i, $example := site.Params.examples -}}
+              {{ if $i }}<span aria-hidden="true">, </span>{{ end -}}
+              <button class="linklike" type="button" data-example="{{ $example }}">{{ $example }}</button>
+            {{- end -}}
+            .
+          </p>
+          <p class="search__error" id="search-error" role="alert" hidden></p>
+        </div>
+      </form>
+
+      <div class="recent" id="recent-wrap" hidden>
+        <span class="recent__label">Recent</span>
+        <div class="recent__list" id="recent-list"></div>
+        <button class="recent__clear" id="recent-clear" type="button">Clear</button>
+      </div>
+    </div>
+
+    <aside class="idle-index" aria-labelledby="idle-index-title">
+      <h2 class="idle-index__title" id="idle-index-title">In this report</h2>
+      <dl class="idle-index__list">
+        <div class="idle-index__row">
+          <dt>Profile</dt>
+          <dd>Name, bio, links, followers, and account age.</dd>
+        </div>
+        <div class="idle-index__row">
+          <dt>Contribution calendar</dt>
+          <dd>A full year of public activity, with streaks and totals.</dd>
+        </div>
+        <div class="idle-index__row">
+          <dt>Repositories</dt>
+          <dd>Stars, forks, primary language, and last update.</dd>
+        </div>
+        <div class="idle-index__row">
+          <dt>Public activity</dt>
+          <dd>Pushes, pull requests, issues, and releases.</dd>
+        </div>
+      </dl>
+      <p class="idle-index__note">Read directly from api.github.com and jogruber. No account, token, or server involved.</p>
+    </aside>
+  </section>
+
+  <section class="dashboard shell" id="dashboard" hidden aria-live="polite">
+    <div class="cache-banner" id="cache-banner" role="status" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#icon-info"></use></svg>
+      <span id="cache-banner-text"></span>
+      <button class="cache-banner__button" id="cache-banner-retry" type="button">Retry</button>
+    </div>
+
+    <div class="dash-toolbar">
+      <div class="dash-toolbar__status">
+        <span class="sync-state" id="sync-state">
+          <span class="sync-state__dot" aria-hidden="true"></span>
+          <span id="sync-status">Synced just now</span>
+        </span>
+        <span class="dash-toolbar__sep" aria-hidden="true">/</span>
+        <span class="dash-toolbar__rate" id="rate-status">API —</span>
+      </div>
+      <div class="dash-toolbar__actions">
+        <button class="ghost-button" id="refresh-button" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-sync"></use></svg>
+          <span>Refresh</span>
+        </button>
+        <button class="ghost-button" id="share-button" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-copy"></use></svg>
+          <span>Share</span>
+        </button>
+      </div>
+    </div>
+
+    <section class="profile panel" aria-labelledby="profile-name">
+      <div class="profile__avatar-wrap">
+        <img class="profile__avatar" id="profile-avatar" alt="" width="96" height="96" decoding="async">
+        <span class="profile__avatar-fallback" id="profile-avatar-fallback" aria-hidden="true"></span>
+      </div>
+      <div class="profile__main">
+        <div class="profile__topline">
+          <h2 class="profile__name" id="profile-name">—</h2>
+          <span class="profile__login" id="profile-login">@—</span>
+          <span class="profile__badge" id="profile-badge" hidden>Hireable</span>
+        </div>
+        <p class="profile__bio" id="profile-bio"></p>
+        <ul class="profile__meta" id="profile-meta"></ul>
+      </div>
+      <div class="profile__side">
+        <div class="profile__counts">
+          <div class="profile__count">
+            <strong id="profile-followers">—</strong>
+            <span>followers</span>
+          </div>
+          <div class="profile__count">
+            <strong id="profile-following">—</strong>
+            <span>following</span>
+          </div>
+        </div>
+        <a class="button button--ink" id="profile-link" href="https://github.com" target="_blank" rel="noopener noreferrer">
+          <span>Open on GitHub</span>
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
+        </a>
+      </div>
+    </section>
+
+    <div class="stat-strip" id="stat-strip" aria-label="Profile statistics">
+      <div class="stat">
+        <span class="stat__label">Public repos</span>
+        <span class="stat__value" data-stat="repos">—</span>
+        <span class="stat__note" data-note="repos">from profile</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Stars</span>
+        <span class="stat__value" data-stat="stars">—</span>
+        <span class="stat__note" data-note="stars">across fetched repos</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Forks</span>
+        <span class="stat__value" data-stat="forks">—</span>
+        <span class="stat__note" data-note="forks">across fetched repos</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Contributions</span>
+        <span class="stat__value" data-stat="contributions">—</span>
+        <span class="stat__note" data-note="contributions">last 365 days</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Languages</span>
+        <span class="stat__value" data-stat="languages">—</span>
+        <span class="stat__note" data-note="languages">primary language</span>
+      </div>
+      <div class="stat">
+        <span class="stat__label">Account age</span>
+        <span class="stat__value" data-stat="age">—</span>
+        <span class="stat__note" data-note="age">since —</span>
+      </div>
+    </div>
+
+    <section class="panel contributions" aria-labelledby="contributions-title">
+      <div class="panel__head">
+        <div class="panel__heading">
+          <h3 class="panel__title" id="contributions-title">Contributions</h3>
+          <p class="panel__sub" id="contributions-sub">Public contribution calendar · last 365 days</p>
+        </div>
+        <div class="panel__metric">
+          <strong id="contributions-total">—</strong>
+          <span id="contributions-total-label">total</span>
+        </div>
+      </div>
+      <div class="heatmap" id="heatmap">
+        <div class="heatmap__body">
+          <div class="heatmap__weekdays" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+          <div class="heatmap__scroll">
+            <div class="heatmap__months" id="heatmap-months" aria-hidden="true"></div>
+            <div class="heatmap__grid" id="heatmap-grid" role="group" aria-label="Contribution activity"></div>
+          </div>
+        </div>
+        <div class="heatmap__foot">
+          <div class="heatmap__legend" aria-hidden="true">
+            <span>Less</span>
+            <i class="heatmap__cell level-0"></i>
+            <i class="heatmap__cell level-1"></i>
+            <i class="heatmap__cell level-2"></i>
+            <i class="heatmap__cell level-3"></i>
+            <i class="heatmap__cell level-4"></i>
+            <span>More</span>
+          </div>
+          <div class="heatmap__streaks" id="heatmap-streaks"></div>
+        </div>
+        <p class="heatmap__note" id="heatmap-note" hidden></p>
+        <div class="heatmap__tooltip" id="heatmap-tooltip" role="status" hidden></div>
+      </div>
+    </section>
+
+    <section class="panel repos" aria-labelledby="repos-title">
+      <div class="panel__head">
+        <div class="panel__heading">
+          <h3 class="panel__title" id="repos-title">Repositories</h3>
+          <p class="panel__sub" id="repos-sub">Public repositories · sorted by stars</p>
+        </div>
+        <div class="segmented" role="group" aria-label="Sort repositories">
+          <button class="segmented__button is-active" type="button" data-sort="stars" aria-pressed="true">Stars</button>
+          <button class="segmented__button" type="button" data-sort="updated" aria-pressed="false">Updated</button>
+        </div>
+      </div>
+      <div class="chips" id="repo-filters" role="group" aria-label="Filter repositories by language"></div>
+      <div class="repo-index-head" aria-hidden="true">
+        <span>Repository</span>
+        <span>Description</span>
+        <span>Activity</span>
+      </div>
+      <div class="repo-grid" id="repo-grid"></div>
+      <div class="panel__foot">
+        <span class="panel__foot-note" id="repos-count">—</span>
+        <a class="text-link" id="repos-all-link" href="https://github.com" target="_blank" rel="noopener noreferrer">
+          <span>View all repositories</span>
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
+        </a>
+      </div>
+    </section>
+
+    <div class="dashboard-side">
+      <section class="panel languages" aria-labelledby="languages-title">
+        <div class="panel__head">
+          <div class="panel__heading">
+            <h3 class="panel__title" id="languages-title">Languages</h3>
+            <p class="panel__sub">By primary language</p>
+          </div>
+          <span class="panel__meta" id="languages-count">—</span>
+        </div>
+        <div class="language-bar" id="language-bar" aria-hidden="true"></div>
+        <ul class="language-list" id="language-list"></ul>
+        <p class="panel__empty" id="languages-empty" hidden>No language data yet.</p>
+      </section>
+
+      <section class="panel activity" aria-labelledby="activity-title">
+        <div class="panel__head">
+          <div class="panel__heading">
+            <h3 class="panel__title" id="activity-title">Recent activity</h3>
+            <p class="panel__sub">Public events · last 90 days</p>
+          </div>
+          <span class="panel__meta" id="activity-count">—</span>
+        </div>
+        <ol class="activity-list" id="activity-list"></ol>
+        <p class="panel__empty" id="activity-empty" hidden>No public activity in the last 90 days.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="skeleton shell" id="skeleton" hidden aria-hidden="true">
+    <div class="dash-toolbar">
+      <span class="skeleton__line skeleton__line--sm"></span>
+      <span class="skeleton__line skeleton__line--sm"></span>
+    </div>
+    <div class="profile panel skeleton-profile">
+      <div class="skeleton__avatar"></div>
+      <div class="skeleton__stack">
+        <span class="skeleton__line skeleton__line--lg"></span>
+        <span class="skeleton__line skeleton__line--md"></span>
+        <span class="skeleton__line skeleton__line--sm"></span>
+      </div>
+      <div class="skeleton__stack skeleton__stack--right">
+        <span class="skeleton__line skeleton__line--sm"></span>
+        <span class="skeleton__line skeleton__line--md"></span>
+      </div>
+    </div>
+    <div class="stat-strip skeleton-stats">
+      <span class="skeleton__line skeleton__line--sm"></span>
+      <span class="skeleton__line skeleton__line--sm"></span>
+      <span class="skeleton__line skeleton__line--sm"></span>
+      <span class="skeleton__line skeleton__line--sm"></span>
+      <span class="skeleton__line skeleton__line--sm"></span>
+      <span class="skeleton__line skeleton__line--sm"></span>
+    </div>
+    <div class="panel skeleton-heatmap">
+      <span class="skeleton__line skeleton__line--md"></span>
+      <div class="skeleton__heatmap"></div>
+    </div>
+    <div class="panel skeleton-repos">
+      <span class="skeleton__line skeleton__line--md"></span>
+      <div class="skeleton__cards">
+        <div class="skeleton__card"></div>
+        <div class="skeleton__card"></div>
+        <div class="skeleton__card"></div>
+        <div class="skeleton__card"></div>
+      </div>
+    </div>
+    <div class="dashboard-side">
+      <div class="panel skeleton-side"></div>
+      <div class="panel skeleton-side skeleton-side--tall"></div>
+    </div>
+  </section>
+
+  <section class="state-panel shell" id="error-panel" hidden>
+    <div class="state-card">
+      <span class="state-card__icon">
+        <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+      </span>
+      <p class="state-card__kicker" id="error-kicker">Couldn't load profile</p>
+      <h2 class="state-card__title" id="error-title">Something went wrong</h2>
+      <p class="state-card__message" id="error-message"></p>
+      <div class="state-card__actions">
+        <button class="button button--primary" id="error-retry" type="button">Try again</button>
+        <button class="button button--ghost" id="error-back" type="button">Back to search</button>
+      </div>
+    </div>
+  </section>
+
+  <template id="repo-card-template">
+    <a class="repo-card" target="_blank" rel="noopener noreferrer">
+      <div class="repo-card__head">
+        <svg class="icon repo-card__repo-icon" aria-hidden="true"><use href="#icon-repo"></use></svg>
+        <span class="repo-card__name"></span>
+        <span class="repo-card__badge" data-badge="fork" hidden>Fork</span>
+        <span class="repo-card__badge" data-badge="archived" hidden>Archived</span>
+        <svg class="icon repo-card__arrow" aria-hidden="true"><use href="#icon-arrow-up-right"></use></svg>
+      </div>
+      <p class="repo-card__desc"></p>
+      <div class="repo-card__meta">
+        <span class="repo-card__lang"><i class="repo-card__dot"></i><span class="repo-card__lang-name"></span></span>
+        <span class="repo-card__stat">
+          <svg class="icon" aria-hidden="true"><use href="#icon-star"></use></svg>
+          <span class="repo-card__stat-value"></span>
+        </span>
+        <span class="repo-card__stat">
+          <svg class="icon" aria-hidden="true"><use href="#icon-repo-forked"></use></svg>
+          <span class="repo-card__stat-value"></span>
+        </span>
+        <span class="repo-card__updated"></span>
+      </div>
+    </a>
+  </template>
+
+  <template id="activity-template">
+    <li class="activity-item">
+      <time class="activity-item__time"></time>
+      <div class="activity-item__body">
+        <p class="activity-item__line">
+          <span class="activity-item__action"></span>
+          <a class="activity-item__repo" target="_blank" rel="noopener noreferrer"></a>
+        </p>
+        <p class="activity-item__detail" hidden></p>
+      </div>
+    </li>
+  </template>
+</main>
+{{ end }}
