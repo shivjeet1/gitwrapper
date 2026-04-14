@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale | default "en" }}">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  {{ partial "header.html" . }}
+
+  {{ block "main" . }}{{ end }}
+
+  {{ partial "footer.html" . }}
+  {{ partial "icons.html" . }}
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="sr-status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">
+      <strong>gitwrapper needs JavaScript.</strong>
+      <span>The dashboard reads public data directly from GitHub in your browser. Enable JavaScript and reload.</span>
+    </div>
+  </noscript>
+
+  {{- $js := resources.Get "js/main.js" | js.Build (dict "targetPath" "js/main.js" "format" "iife" "minify" hugo.IsProduction) | fingerprint -}}
+  <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
+</body>
+</html>
